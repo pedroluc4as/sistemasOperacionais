@@ -1,0 +1,55 @@
+CC = gcc
+CFLAGS = -Wall -pthread
+
+SRCS = exec1.c exec2.c exec3.c exec4.c exec5.c exec6.c exec7.c exec8.c
+BINS = exec1 exec2 exec3 exec4 exec5 exec6 exec7 exec8
+
+all: $(BINS)
+
+exec%: exec%.c
+	$(CC) $(CFLAGS) $< -o $@
+
+# Roda todos os 8 exercicios em sequencia (usa timeout nos loops infinitos 4 e 7)
+test: all
+	@echo "=== EXEC 1: Race Condition (rodando 3x para ver valores diferentes) ==="
+	@./exec1 && ./exec1 && ./exec1
+	@echo "\n=== EXEC 2: Mutex/Semaforo Binario (rodando 3x - sempre 2000000) ==="
+	@./exec2 && ./exec2 && ./exec2
+	@echo "\n=== EXEC 3: Estacionamento (3 vagas, 8 carros) ==="
+	@./exec3
+	@echo "\n=== EXEC 4: Ping-Pong (parando automaticamente apos 4s) ==="
+	@timeout 4s ./exec4 || true
+	@echo "\n=== EXEC 5: Barreira (4 threads) ==="
+	@./exec5
+	@echo "\n=== EXEC 6: Produtor-Consumidor Buffer Unitario (0 a 10) ==="
+	@./exec6
+	@echo "\n=== EXEC 7: Produtor-Consumidor Buffer Circular (parando apos 6s) ==="
+	@timeout 6s ./exec7 || true
+	@echo "\n=== EXEC 8: Jantar dos Filosofos (3 rodadas cada) ==="
+	@./exec8
+	@echo "\n=== TODOS OS TESTES FINALIZADOS ==="
+
+# Atalhos para rodar um exercicio especifico (ex: make run4)
+run1: exec1
+	./exec1
+run2: exec2
+	./exec2
+run3: exec3
+	./exec3
+run4: exec4
+	timeout 5s ./exec4 || true
+run5: exec5
+	./exec5
+run6: exec6
+	./exec6
+run7: exec7
+	timeout 8s ./exec7 || true
+run8: exec8
+	./exec8
+
+# Compacta apenas os .c para enviar no AVA
+zip:
+	zip -r trabalho2_so.zip $(SRCS)
+
+clean:
+	rm -vf $(BINS) trabalho2_so.zip
